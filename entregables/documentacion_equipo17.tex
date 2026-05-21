@@ -1,0 +1,127 @@
+\documentclass[11pt,a4paper]{article}
+
+% --- Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\AtBeginDocument{\catcode`\>=12 \catcode`\<=12}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{mathptmx}  % Times New Roman
+\usepackage[colorlinks=true,linkcolor=navy,urlcolor=navy]{hyperref}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{parskip}
+\usepackage{float}
+
+% --- Colors ---
+\definecolor{navy}{RGB}{0,47,108}
+\definecolor{fordblue}{RGB}{0,60,113}
+
+% --- Header/Footer ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{gray}{Hackathon Ford 2026}}
+\fancyhead[R]{\small\textcolor{gray}{Equipo 17}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% --- Section styling ---
+\titleformat{\section}{\Large\bfseries\color{fordblue}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\large\bfseries\color{navy}}{\thesubsection.}{0.5em}{}
+
+% --- Document ---
+\begin{document}
+
+% ============ TITLE PAGE ============
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+
+{\Huge\bfseries\color{fordblue} Predicci\'on de Paradas Graves\\[0.3em] en L\'inea de Ensamblaje\par}
+
+\vspace{1.2cm}
+{\Large Sistema de priorizaci\'on predictiva con Machine Learning\\para reducci\'on de tiempo perdido en planta automotriz\par}
+
+\vspace{3cm}
+
+\begin{tabular}{rl}
+\textbf{Evento:} & Hackathon Ford 2026 \\[0.5em]
+\textbf{Equipo:} & 17 \\[0.5em]
+\textbf{Fecha:} & Mayo 2026 \\
+\end{tabular}
+
+\vfill
+{\small Documentaci\'on t\'ecnica del proyecto}
+\end{titlepage}
+
+% ============ RESUMEN ============
+\section*{Resumen Ejecutivo}
+
+Se desarroll\'o un modelo predictivo (LightGBM + calibraci\'on isot\'onica) capaz de identificar, \textbf{antes de que un veh\'iculo entre a producci\'on}, cu\'ales sufrir\'an una parada grave ($>$5 min). El sistema alcanza un AUC de \textbf{0.886} sin fugas de datos.
+
+El an\'alisis de 42 d\'ias de producci\'on (12.004 veh\'iculos, $\sim$50.000 paradas) revela que el \textbf{6,5\% de las paradas causa el 86\% del tiempo perdido}. Alertando al 30\% de los veh\'iculos de mayor riesgo se captura el $\sim$85\% de las paradas graves---eficiencia 3$\times$ superior a inspecci\'on uniforme.
+
+\vspace{0.5cm}
+\noindent\textbf{Stack:} Python, LightGBM, pandas, scikit-learn, matplotlib.
+
+% ============ HALLAZGO 1 ============
+\section{El impacto se concentra en pocas paradas}
+
+De las 50.000 paradas registradas, el 78\% son micro-interrupciones ($\leq$30s). Sin embargo, el 6,5\% de mayor duraci\'on genera el 86\% del tiempo perdido. Las 518 paradas catastr\'oficas ($>$1h) acumulan por s\'i solas 1.094 horas de l\'inea detenida.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figuras/fig_criticidad.png}
+\caption{Distribuci\'on de paradas por criticidad: pocas incidencias graves concentran casi todo el impacto.}
+\end{figure}
+
+% ============ HALLAZGO 2 ============
+\section{Frecuencia uniforme, gravedad focalizada}
+
+Las 8 l\'ineas presentan tasas de parada id\'enticas (40--42\%), pero 3 l\'ineas concentran el 72\% del tiempo perdido por paradas graves. La ratio entre la peor y la mejor l\'inea es de \textbf{35$\times$} en horas/veh\'iculo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig_frecuencia_vs_gravedad.png}
+\caption{Comparativa por l\'inea: la frecuencia es uniforme, pero la gravedad se concentra en 3 l\'ineas.}
+\end{figure}
+
+% ============ MODELO ============
+\section{Modelo predictivo}
+
+60 features sin data leakage (complejidad, BOM, secuencia, estado de l\'inea, temporales). LightGBM con calibraci\'on isot\'onica: los scores son probabilidades reales.
+
+\vspace{0.3cm}
+\noindent\textbf{M\'etricas:} AUC 0.886 $|$ Recall 91\% @ umbral 0.25 $|$ Top 30\% captura $\sim$85\% de paradas graves.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{figuras/fig_modelo.png}
+\caption{Rendimiento del modelo: ROC, calibraci\'on, distribuci\'on de scores y curva de captura.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{figuras/fig_shap.png}
+\caption{Importancia de variables (SHAP): qu\'e factores impulsan la predicci\'on de paradas graves.}
+\end{figure}
+
+% ============ PROPUESTAS ============
+\section{Propuestas de acci\'on}
+
+\begin{enumerate}[nosep]
+    \item \textbf{Robot auxiliar redundante} en estaciones cr\'iticas de las 3 l\'ineas m\'as afectadas.
+    \item \textbf{Refuerzo del turno de noche}: equipo de respuesta r\'apida (las paradas nocturnas duran 4$\times$ m\'as).
+    \item \textbf{Programaci\'on inteligente}: asignar veh\'iculos complejos a ventanas de baja carga.
+    \item \textbf{Sistema de alertas preventivas} basado en el modelo: priorizar el 30\% de mayor riesgo.
+\end{enumerate}
+
+\vfill
+\begin{center}
+\small\textcolor{gray}{Hackathon Ford 2026 --- Equipo 17 --- Mayo 2026}
+\end{center}
+
+\end{document}

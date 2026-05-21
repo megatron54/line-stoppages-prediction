@@ -1,0 +1,15 @@
+# Data files (provided by Ford for the hackathon, not redistributable)
+datos/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# LinkedIn post (personal)
+linkedin_post.md
